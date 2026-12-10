@@ -1,0 +1,43 @@
+# Render Blueprint: hosts the whole VISWA website (website pages + API) as one web service.
+# Render reads this file when you choose New > Blueprint and select this GitHub repository.
+# Values marked "sync: false" are secrets: Render asks you for them, they are never stored here.
+services:
+  - type: web
+    name: viswa-online-shopping
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: AUTO_SETUP_DB          # creates tables, sample products and the admin on first start
+        value: "true"
+      - key: DATABASE_URL           # from your online MySQL provider
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_CA              # provider's CA certificate text (leave empty if none)
+        sync: false
+      - key: JWT_SECRET             # Render creates a long random secret for you
+        generateValue: true
+      - key: ADMIN_NAME
+        value: VISWA Admin
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MAX_QTY_PER_ITEM
+        value: "10"
+      - key: FREE_DELIVERY_MIN
+        value: "999"
+      - key: DELIVERY_FEE
+        value: "49"
+      - key: CORS_ORIGIN            # optional: your GitHub Pages address, e.g. https://yourname.github.io
+        sync: false                 # (no path); empty = any website may call the API
+      - key: UPI_ID                 # optional: your shop's UPI ID; empty = Cash on Delivery only
+        sync: false
+      - key: UPI_NAME
+        value: VISWA

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - VISWA</title>
+    <title>Create Account - VISWA</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,28 +42,40 @@
 
 <main class="auth-page">
     <div class="auth-card">
-        <p class="auth-subtitle">WELCOME BACK</p>
-        <h1>Login to VISWA</h1>
+        <p class="auth-subtitle">JOIN VISWA</p>
+        <h1>Create Your Account</h1>
 
         <p class="form-message" id="formMessage" hidden></p>
 
-        <form id="loginForm" novalidate>
+        <form id="registerForm" novalidate>
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="Your full name" autocomplete="name" required>
+
             <label for="email">Email address</label>
             <input type="email" id="email" name="email"
                    placeholder="you@example.com" autocomplete="email" required>
 
+            <label for="phone">Mobile number <span class="optional">(optional)</span></label>
+            <input type="tel" id="phone" name="phone"
+                   placeholder="10-digit mobile number" autocomplete="tel" maxlength="10">
+
             <label for="password">Password</label>
             <div class="password-field">
                 <input type="password" id="password" name="password"
-                       placeholder="Your password" autocomplete="current-password" required>
+                       placeholder="At least 6 characters" autocomplete="new-password" required>
                 <button type="button" class="toggle-password" aria-label="Show password">Show</button>
             </div>
 
-            <button type="submit" class="add-btn">Login</button>
+            <label for="confirmPassword">Confirm password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword"
+                   placeholder="Type the password again" autocomplete="new-password" required>
+
+            <button type="submit" class="add-btn">Create account</button>
         </form>
 
         <p class="auth-switch">
-            New to VISWA? <a href="register.html" id="switchLink">Create an account</a>
+            Already have an account? <a href="login.html" id="switchLink">Login</a>
         </p>
     </div>
 </main>

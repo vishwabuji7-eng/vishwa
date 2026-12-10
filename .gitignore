@@ -1,0 +1,27 @@
+# Dependencies (re-created with: npm install)
+node_modules/
+
+# Secrets: database login, JWT secret, admin password. Never upload these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Database exports / backups (may contain customer data and password hashes)
+*.dump
+backup*.sql
+*_backup.sql
+
+# Product images uploaded through the admin panel
+backend/uploads/products/
+
+# Logs, editor and OS files
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

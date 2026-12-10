@@ -3,13 +3,36 @@
    Used by every page of the website
 ================================= */
 
-// Best: open the site through the server -> http://localhost:5000 (API on same address).
-// If a page is double-clicked (file://) or opened with VS Code Live Server
-// (port 5500/5501), send API calls to the backend on port 5000 instead.
-const BACKEND_URL = 'http://localhost:5000';
-const API_BASE = (location.protocol === 'file:' || ['5500', '5501'].includes(location.port))
-    ? BACKEND_URL
-    : '';
+// Where the backend (Node.js + Express + MySQL) is.
+// - Opened through the backend itself (http://localhost:5000, or the Render website):
+//   the API is on the same address, so nothing needs to be set.
+// - Double-clicked file (file://) or VS Code Live Server (port 5500/5501): the local backend.
+// - Pages hosted on a static-only site such as GitHub Pages, which cannot run Node.js or MySQL:
+//   put the address of your deployed backend in LIVE_BACKEND_URL,
+//   e.g. 'https://viswa-online-shopping.onrender.com' (no slash at the end).
+const LIVE_BACKEND_URL = '';
+const LOCAL_BACKEND_URL = 'http://localhost:5000';
+
+const IS_LOCAL_SITE = location.protocol === 'file:' ||
+    ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
+function pickApiBase() {
+    if (location.protocol === 'file:' || ['5500', '5501'].includes(location.port)) return LOCAL_BACKEND_URL;
+    if (IS_LOCAL_SITE || !LIVE_BACKEND_URL) return '';
+    const backend = LIVE_BACKEND_URL.replace(/\/+$/, '');
+    return new URL(backend).origin === location.origin ? '' : backend;
+}
+const API_BASE = pickApiBase();
+
+if (!IS_LOCAL_SITE && !API_BASE && /\.github\.io$/.test(location.hostname)) {
+    console.error('VISWA: GitHub Pages cannot run the backend. Set LIVE_BACKEND_URL in script.js ' +
+                  'to your deployed backend address (see README > Deploy online).');
+}
+
+// Remember the website's home folder ("/" or "/<repo>/" on GitHub Pages) for 404.html
+if (!window.VISWA_IS_404) {
+    try { localStorage.setItem('viswa_home', location.pathname.replace(/[^/]*$/, '')); } catch (e) { /* private mode */ }
+}
 
 // Shop rules. These defaults are replaced by the server's values from /api/config
 // (set in backend/.env), so the website and server always agree.
@@ -22,8 +45,6 @@ let PAYMENT_STATUS_LIST = [];   // used by the admin panel
 
 // On your own computer the banner explains how to start the server;
 // on the live website visitors see a plain "try again" message instead.
-const IS_LOCAL_SITE = location.protocol === 'file:' ||
-    ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const SERVER_HELP = IS_LOCAL_SITE
     ? 'Start or restart the backend: open a terminal in C:\\vishwa\\backend, ' +
       'press Ctrl + C to stop the old server, then run: npm run dev'
@@ -31,7 +52,38 @@ const SERVER_HELP = IS_LOCAL_SITE
 
 const CART_KEY = 'viswa_cart';
 
-let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+// Reads the saved cart safely. A damaged or old-format value (left by an earlier version of the
+// site, or by another project opened on the same address) must never stop the shop or the
+// Add to Cart buttons from working: bad entries are skipped and repeated products merged.
+// The cart page then refreshes every item's name, price, image and stock from the server.
+function loadSavedCart(raw) {
+    let saved;
+    try { saved = JSON.parse(raw || '[]'); } catch (error) { saved = []; }
+    if (!Array.isArray(saved)) saved = [];
+
+    const items = new Map();
+    saved.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const id = Number(item.id);
+        const quantity = Math.floor(Number(item.quantity ?? item.qty) || 0);
+        if (!Number.isInteger(id) || id <= 0 || quantity <= 0) return;
+
+        if (items.has(id)) {
+            items.get(id).quantity += quantity;
+            return;
+        }
+        const clean = { id, name: String(item.name || ''), price: Number(item.price) || 0, image: item.image || '', quantity };
+        if (Number.isFinite(Number(item.stock)) && item.stock !== null && item.stock !== '') clean.stock = Number(item.stock);
+        items.set(id, clean);
+    });
+    return [...items.values()];
+}
+
+function readSavedCart() {
+    try { return loadSavedCart(localStorage.getItem(CART_KEY)); } catch (error) { return []; }   // storage blocked
+}
+
+let cart = readSavedCart();
 let allProducts = [];          // products currently shown on the home page
 let currentCategory = 'All';
 let currentSearch = '';
@@ -92,7 +144,9 @@ async function fetchAPI(path, options) {
 
     // A 404 that is not our JSON answer means the running server is an old version
     if (response.status === 404 && !isJSON) {
-        const error = new Error('This feature is missing on the running server (it is an old version). ' + SERVER_HELP);
+        const error = new Error(IS_LOCAL_SITE
+            ? 'This feature is missing on the running server (it is an old version). ' + SERVER_HELP
+            : 'No VISWA backend answered at ' + (API_BASE || location.origin) + '. ' + SERVER_HELP);
         error.status = 404;
         error.serverOutdated = true;
         throw error;
@@ -210,7 +264,12 @@ const ICONS = {
 /* ---------- Cart (saved in localStorage) ---------- */
 
 function saveCart() {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    try {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch (error) {
+        // Storage full or blocked (e.g. some private-browsing modes): the cart still works on this page
+        console.warn('VISWA: could not save the cart in this browser', error);
+    }
     updateCart();
 }
 
@@ -288,14 +347,23 @@ function addProductToCart(product, quantity) {
 }
 
 // Called by every "ADD TO CART" button (product cards and product page)
-function addToCart(productId, button) {
-    const product = knownProducts.get(productId);
-    if (!product) return;
+async function addToCart(productId, button) {
+    let product = knownProducts.get(Number(productId));
 
-    const controls = button.closest('.buy-controls');
-    const quantity = Number(controls.querySelector('.pack').value) || 1;
+    // Not loaded on this page yet: fetch it instead of silently doing nothing
+    if (!product) {
+        try {
+            product = await apiGet('/api/products/' + encodeURIComponent(productId));
+            rememberProducts([product]);
+        } catch (error) {
+            showToast('Could not add this product right now. Please refresh the page and try again.', 'error');
+            return;
+        }
+    }
 
-    addProductToCart(product, quantity);
+    const controls = button && button.closest('.buy-controls');
+    const select = controls && controls.querySelector('.pack');
+    addProductToCart(product, Number(select && select.value) || 1);
 }
 
 // Quantity menu + Add to Cart button for one product.
@@ -770,11 +838,18 @@ const TOKEN_KEY = 'viswa_token';
 const USER_KEY = 'viswa_user';
 
 function getToken() {
-    return localStorage.getItem(TOKEN_KEY);
+    try { return localStorage.getItem(TOKEN_KEY); } catch (error) { return null; }
 }
 
+// A damaged saved user (e.g. from an old version) counts as "not logged in" instead of
+// stopping every page; the visitor simply logs in again.
 function getUser() {
-    return JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+    try {
+        const user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+        return user && typeof user === 'object' ? user : null;
+    } catch (error) {
+        return null;
+    }
 }
 
 function isLoggedIn() {
@@ -2008,7 +2083,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // Keep the cart count in sync if the cart changes in another tab
 window.addEventListener('storage', (event) => {
     if (event.key === CART_KEY) {
-        cart = JSON.parse(event.newValue || '[]');
+        cart = loadSavedCart(event.newValue);
         updateCart();
         refreshBuyControls();
     }
