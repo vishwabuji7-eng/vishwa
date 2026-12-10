@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - VISWA</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">VISWA<span>.</span></a>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#categories">Categories</a>
+            <a href="index.html#products">Shop</a>
+            <a href="index.html#about">How it works</a>
+            <a href="#contact">Help</a>
+        </nav>
+
+        <div class="header-actions">
+            <label class="search-box">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="searchInput" placeholder="Search products..." aria-label="Search products">
+            </label>
+            <!-- Login link, or account links - filled by script.js -->
+            <span id="authArea"></span>
+            <button type="button" class="cart-btn" onclick="showCart()" aria-label="Open cart">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                <span class="cart-label">Cart</span>
+                <span id="cart-count" class="cart-badge">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="page-wrap admin-page" id="adminPage" hidden>
+    <div class="page-title">
+        <p>STORE MANAGEMENT</p>
+        <h1>Admin Panel</h1>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs" role="tablist">
+        <button class="active" data-tab="dashboard" role="tab">Dashboard</button>
+        <button data-tab="products" role="tab">Products</button>
+        <button data-tab="orders" role="tab">Orders</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="admin-panel" id="tab-dashboard">
+        <div class="stat-grid" id="statGrid">
+            <p class="products-status">Loading dashboard...</p>
+        </div>
+        <div class="checkout-box" id="lowStockBox" hidden>
+            <h2>Low Stock (5 or fewer)</h2>
+            <div id="lowStockList"></div>
+        </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="admin-panel" id="tab-products" hidden>
+        <div class="admin-toolbar">
+            <input type="text" id="adminProductSearch" placeholder="Filter products by name or category...">
+            <button type="button" class="add-btn" onclick="openProductForm()">+ ADD PRODUCT</button>
+        </div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="adminProductRows">
+                    <tr><td colspan="6">Loading products...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="admin-panel" id="tab-orders" hidden>
+        <div class="admin-toolbar">
+            <label for="orderStatusFilter">Show</label>
+            <select id="orderStatusFilter">
+                <option value="">All orders</option>
+                <optgroup label="Order status">
+                    <option>Pending</option>
+                    <option>Processing</option>
+                    <option>Shipped</option>
+                    <option>Delivered</option>
+                    <option>Cancelled</option>
+                </optgroup>
+                <optgroup label="Payment">
+                    <option value="payment:Verifying">UPI payments to verify</option>
+                    <option value="payment:Awaiting payment">UPI awaiting payment</option>
+                    <option value="payment:Refund due">Refunds due</option>
+                </optgroup>
+            </select>
+        </div>
+        <div id="adminOrders">
+            <p class="products-status">Loading orders...</p>
+        </div>
+    </section>
+</main>
+
+<!-- Shown instead of the panel to non-admins -->
+<main class="page-wrap" id="adminDenied" hidden>
+    <div class="empty-state">
+        <h2>Admin access only</h2>
+        <p>Please log in with an admin account to manage the store.</p>
+        <a href="index.html" class="shop-btn">Back to shop</a>
+    </div>
+</main>
+
+<!-- ADD / EDIT PRODUCT pop-up -->
+<div class="modal" id="productModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="productFormTitle">
+        <button type="button" class="modal-close" onclick="closeProductForm()" aria-label="Close">×</button>
+        <h2 id="productFormTitle">Add Product</h2>
+
+        <p class="form-message" id="formMessage" hidden></p>
+
+        <form id="productForm" novalidate>
+            <label for="p_name">Product name *</label>
+            <input type="text" id="p_name" name="name" required>
+
+            <div class="form-row">
+                <div>
+                    <label for="p_category">Category</label>
+                    <input type="text" id="p_category" name="category" list="categoryOptions"
+                           placeholder="Choose or type a new one">
+                    <datalist id="categoryOptions"></datalist>
+                </div>
+                <div>
+                    <label for="p_stock">Stock *</label>
+                    <input type="number" id="p_stock" name="stock" min="0" step="1" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="p_price">Selling price (₹) *</label>
+                    <input type="number" id="p_price" name="price" min="0" step="0.01" required>
+                </div>
+                <div>
+                    <label for="p_old_price">Original price (₹) <span class="optional">for "% OFF"</span></label>
+                    <input type="number" id="p_old_price" name="old_price" min="0" step="0.01">
+                </div>
+            </div>
+
+            <label for="p_description">Description</label>
+            <textarea id="p_description" name="description" rows="3"></textarea>
+
+            <label>Product image</label>
+            <div class="image-picker">
+                <img id="imagePreview" alt="Image preview">
+                <div>
+                    <input type="file" id="p_image_file" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <small>Upload JPG, PNG, WEBP or GIF (max 3 MB)</small>
+                    <span class="or-line">or paste an image URL</span>
+                    <input type="url" id="p_image_url" placeholder="https://...">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn" onclick="closeProductForm()">Cancel</button>
+                <button type="submit" class="add-btn" id="saveProductBtn">Save product</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer class="site-footer" id="contact">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a href="index.html" class="logo">VISWA<span>.</span></a>
+            <p>Your favourite online shopping store. Quality products, honest prices and cash on delivery.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Shop</h4>
+            <a href="index.html#products">All products</a>
+            <a href="index.html?category=Electronics#products">Electronics</a>
+            <a href="index.html?category=Fashion#products">Fashion</a>
+            <a href="index.html?category=Footwear#products">Footwear</a>
+            <a href="index.html?category=Beauty#products">Beauty</a>
+            <a href="index.html?category=Home%20%26%20Kitchen#products">Home &amp; Kitchen</a>
+            <a href="index.html?category=Sports#products">Sports</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Your account</h4>
+            <a href="login.html">Login</a>
+            <a href="register.html">Create account</a>
+            <a href="orders.html">My orders</a>
+            <a href="cart.html">Cart</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Help</h4>
+            <p>Cash on Delivery on every order</p>
+            <p>Free delivery on orders of <span class="js-free-min">₹999</span> or more</p>
+            <p>Easy 7-day returns</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">© 2026 VISWA. All rights reserved.</div>
+</footer>
+
+<script src="script.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

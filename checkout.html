@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - VISWA</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">VISWA<span>.</span></a>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#categories">Categories</a>
+            <a href="index.html#products">Shop</a>
+            <a href="index.html#about">How it works</a>
+            <a href="#contact">Help</a>
+        </nav>
+
+        <div class="header-actions">
+            <label class="search-box">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="searchInput" placeholder="Search products..." aria-label="Search products">
+            </label>
+            <!-- Login link, or account links - filled by script.js -->
+            <span id="authArea"></span>
+            <button type="button" class="cart-btn" onclick="showCart()" aria-label="Open cart">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                <span class="cart-label">Cart</span>
+                <span id="cart-count" class="cart-badge">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="page-wrap">
+    <div class="page-title with-steps">
+        <div>
+            <p>ALMOST THERE</p>
+            <h1>Checkout</h1>
+        </div>
+        <ol class="checkout-steps" aria-label="Order progress">
+            <li class="done"><span>✓</span> <a href="cart.html">Cart</a></li>
+            <li class="active"><span>2</span> Delivery</li>
+            <li><span>3</span> Confirmed</li>
+        </ol>
+    </div>
+
+    <div class="checkout-layout" id="checkoutPage">
+
+        <!-- Delivery details -->
+        <section class="checkout-box">
+            <p class="form-message" id="formMessage" hidden></p>
+
+            <form id="checkoutForm" novalidate>
+                <!-- 1. Customer -->
+                <h2 class="box-title"><span class="box-number">1</span> Your details</h2>
+                <p class="account-line" id="accountLine"></p>
+
+                <!-- 2. Address -->
+                <h2 class="box-title section-gap"><span class="box-number">2</span> Delivery address</h2>
+
+                <!-- Saved addresses (filled by script.js) -->
+                <div class="address-list" id="addressList" hidden></div>
+
+                <div class="address-form" id="addressForm">
+                    <div class="address-form-head" id="addressFormHead" hidden>
+                        <strong id="addressFormTitle">New address</strong>
+                        <button type="button" class="link-btn" id="cancelAddressEdit">Cancel</button>
+                    </div>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="customer_name">Full name</label>
+                            <input type="text" id="customer_name" name="customer_name"
+                                   autocomplete="name" required>
+                        </div>
+                        <div>
+                            <label for="phone">Mobile number</label>
+                            <input type="tel" id="phone" name="phone" maxlength="10" inputmode="numeric"
+                                   placeholder="10-digit mobile number" autocomplete="tel" required>
+                        </div>
+                    </div>
+
+                    <!-- Share current location (optional) -->
+                    <div class="location-box" id="locationBox">
+                        <button type="button" class="location-btn" id="locationBtn">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                            <span>Use my current location</span>
+                        </button>
+                        <p class="location-status" id="locationStatus">
+                            Optional · helps the delivery person find you faster
+                        </p>
+                    </div>
+
+                    <label for="house_no">House / flat no. and building</label>
+                    <input type="text" id="house_no" name="house_no" maxlength="120"
+                           placeholder="e.g. No. 12, Lotus Apartments" autocomplete="address-line1" required>
+
+                    <label for="street">Street and area</label>
+                    <input type="text" id="street" name="street" maxlength="255"
+                           placeholder="e.g. MG Road, Anna Nagar" autocomplete="address-line2" required>
+
+                    <label for="landmark">Landmark <span class="optional">(optional)</span></label>
+                    <input type="text" id="landmark" name="landmark" maxlength="150"
+                           placeholder="e.g. Near the bus stand">
+
+                    <div class="form-row">
+                        <div>
+                            <label for="city">City / town</label>
+                            <input type="text" id="city" name="city" maxlength="100"
+                                   autocomplete="address-level2" required>
+                        </div>
+                        <div>
+                            <label for="district">District</label>
+                            <input type="text" id="district" name="district" maxlength="100" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="state">State</label>
+                            <select id="state" name="state" autocomplete="address-level1" required>
+                                <option value="">Choose state</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pincode">PIN code</label>
+                            <input type="text" id="pincode" name="pincode" maxlength="6"
+                                   inputmode="numeric" placeholder="6-digit PIN code"
+                                   autocomplete="postal-code" required>
+                        </div>
+                    </div>
+
+                    <label class="check-line">
+                        <input type="checkbox" id="saveAddress" checked>
+                        <span id="saveAddressLabel">Save this address for faster checkout next time</span>
+                    </label>
+                </div>
+
+                <!-- 3. Payment -->
+                <h2 class="box-title section-gap"><span class="box-number">3</span> Payment method</h2>
+
+                <div class="payment-options" role="radiogroup" aria-label="Payment method">
+                    <label class="payment-option" id="upiOption">
+                        <input type="radio" name="payment" value="upi">
+                        <span class="payment-icon upi-icon" aria-hidden="true">UPI</span>
+                        <span>
+                            <strong>Google Pay / UPI</strong>
+                            <small id="upiHint">Pay instantly with GPay, PhonePe, Paytm or any UPI app</small>
+                        </span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="cod" checked>
+                        <span class="payment-icon" aria-hidden="true">₹</span>
+                        <span>
+                            <strong>Cash on Delivery</strong>
+                            <small>Pay in cash when your order arrives</small>
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" class="add-btn" id="placeOrderBtn">Place order</button>
+                <p class="secure-note">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    Your details are only used to deliver this order.
+                </p>
+            </form>
+        </section>
+
+        <!-- Order summary (filled by script.js) -->
+        <aside class="checkout-box summary-box" id="checkoutSummary">
+            <p class="products-status">Loading summary...</p>
+        </aside>
+
+    </div>
+</main>
+
+<footer class="site-footer" id="contact">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a href="index.html" class="logo">VISWA<span>.</span></a>
+            <p>Your favourite online shopping store. Quality products, honest prices and cash on delivery.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Shop</h4>
+            <a href="index.html#products">All products</a>
+            <a href="index.html?category=Electronics#products">Electronics</a>
+            <a href="index.html?category=Fashion#products">Fashion</a>
+            <a href="index.html?category=Footwear#products">Footwear</a>
+            <a href="index.html?category=Beauty#products">Beauty</a>
+            <a href="index.html?category=Home%20%26%20Kitchen#products">Home &amp; Kitchen</a>
+            <a href="index.html?category=Sports#products">Sports</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Your account</h4>
+            <a href="login.html">Login</a>
+            <a href="register.html">Create account</a>
+            <a href="orders.html">My orders</a>
+            <a href="cart.html">Cart</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Help</h4>
+            <p>Pay by Google Pay / UPI or Cash on Delivery</p>
+            <p>Free delivery on orders of <span class="js-free-min">₹999</span> or more</p>
+            <p>Easy 7-day returns</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">© 2026 VISWA. All rights reserved.</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

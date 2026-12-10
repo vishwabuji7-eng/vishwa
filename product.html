@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product - VISWA</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">VISWA<span>.</span></a>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#categories">Categories</a>
+            <a href="index.html#products">Shop</a>
+            <a href="index.html#about">How it works</a>
+            <a href="#contact">Help</a>
+        </nav>
+
+        <div class="header-actions">
+            <label class="search-box">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="searchInput" placeholder="Search products..." aria-label="Search products">
+            </label>
+            <!-- Login link, or account links - filled by script.js -->
+            <span id="authArea"></span>
+            <button type="button" class="cart-btn" onclick="showCart()" aria-label="Open cart">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                <span class="cart-label">Cart</span>
+                <span id="cart-count" class="cart-badge">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Filled by script.js using /api/products/:id -->
+<main class="product-detail" id="productDetail">
+    <p class="products-status">Loading product...</p>
+</main>
+
+<!-- "You may also like" - products from the same category -->
+<section class="products related" id="relatedSection" hidden>
+    <div class="section-heading">
+        <p>MORE FROM THIS CATEGORY</p>
+        <h2>You May Also Like</h2>
+    </div>
+    <div class="product-container" id="productGridRelated"></div>
+</section>
+
+<footer class="site-footer" id="contact">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a href="index.html" class="logo">VISWA<span>.</span></a>
+            <p>Your favourite online shopping store. Quality products, honest prices and cash on delivery.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Shop</h4>
+            <a href="index.html#products">All products</a>
+            <a href="index.html?category=Electronics#products">Electronics</a>
+            <a href="index.html?category=Fashion#products">Fashion</a>
+            <a href="index.html?category=Footwear#products">Footwear</a>
+            <a href="index.html?category=Beauty#products">Beauty</a>
+            <a href="index.html?category=Home%20%26%20Kitchen#products">Home &amp; Kitchen</a>
+            <a href="index.html?category=Sports#products">Sports</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Your account</h4>
+            <a href="login.html">Login</a>
+            <a href="register.html">Create account</a>
+            <a href="orders.html">My orders</a>
+            <a href="cart.html">Cart</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Help</h4>
+            <p>Cash on Delivery on every order</p>
+            <p>Free delivery on orders of <span class="js-free-min">₹999</span> or more</p>
+            <p>Easy 7-day returns</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">© 2026 VISWA. All rights reserved.</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

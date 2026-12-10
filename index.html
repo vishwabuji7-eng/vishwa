@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VISWA - Online Shopping</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <a href="index.html" class="logo">VISWA<span>.</span></a>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#products">Shop</a>
+            <a href="#about">How it works</a>
+            <a href="#contact">Help</a>
+        </nav>
+
+        <div class="header-actions">
+            <label class="search-box">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="searchInput" placeholder="Search products..." aria-label="Search products">
+            </label>
+            <!-- Login link, or account links - filled by script.js -->
+            <span id="authArea"></span>
+            <button type="button" class="cart-btn" onclick="showCart()" aria-label="Open cart">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                <span class="cart-label">Cart</span>
+                <span id="cart-count" class="cart-badge">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-content">
+            <p class="hero-eyebrow"><span class="dot"></span><span>Free delivery on orders of <span class="js-free-min">₹999</span>+</span></p>
+            <h1>Everything you love,<br><span class="accent">delivered to your door.</span></h1>
+            <p class="hero-text">Electronics, fashion, beauty, home and more. Pick your products, enter your address and pay with <span class="js-pay-methods">Cash on Delivery</span>.</p>
+            <div class="hero-actions">
+                <a href="#products" class="shop-btn">Shop now</a>
+                <a href="#collections" class="ghost-btn">Explore collections</a>
+            </div>
+            <ul class="hero-trust">
+                <li class="js-pay-methods">Cash on Delivery</li>
+                <li>Easy 7-day returns</li>
+                <li>Secure checkout</li>
+            </ul>
+        </div>
+
+        <!-- Product photos from the database, filled by script.js -->
+        <div class="hero-showcase" id="heroShowcase"></div>
+    </div>
+</section>
+
+<section class="trust-strip" aria-label="Why shop with VISWA">
+    <div class="trust-item">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+        <div><strong>Free delivery</strong><span>On orders of <span class="js-free-min">₹999</span>+</span></div>
+    </div>
+    <div class="trust-item">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/></svg>
+        <div><strong>Easy payment</strong><span class="js-pay-methods">Cash on Delivery</span></div>
+    </div>
+    <div class="trust-item">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg>
+        <div><strong>Easy returns</strong><span>Within 7 days</span></div>
+    </div>
+    <div class="trust-item">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        <div><strong>Secure account</strong><span>Your details stay private</span></div>
+    </div>
+</section>
+
+<!-- Collection banners: a click filters the product list below -->
+<section class="collections reveal" id="collections">
+    <div class="section-heading">
+        <p>COLLECTIONS</p>
+        <h2>Shop the collections</h2>
+        <span>Handpicked ranges for every room, look and game.</span>
+    </div>
+
+    <div class="collection-grid">
+        <button type="button" class="collection-tile tile-large" data-category="Fashion"
+                style="--tile-image: url('https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1200&q=80')">
+            <span class="collection-text">
+                <small class="js-count" data-category="Fashion">New season</small>
+                <strong>Fashion</strong>
+                <span>Shirts, dresses, bags, watches and sunglasses</span>
+                <em>Shop fashion →</em>
+            </span>
+        </button>
+        <button type="button" class="collection-tile" data-category="Electronics"
+                style="--tile-image: url('https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=80')">
+            <span class="collection-text">
+                <small class="js-count" data-category="Electronics">Top picks</small>
+                <strong>Electronics</strong>
+                <em>Shop now →</em>
+            </span>
+        </button>
+        <button type="button" class="collection-tile" data-category="Beauty"
+                style="--tile-image: url('https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=80')">
+            <span class="collection-text">
+                <small class="js-count" data-category="Beauty">Glow up</small>
+                <strong>Beauty</strong>
+                <em>Shop now →</em>
+            </span>
+        </button>
+        <button type="button" class="collection-tile" data-category="Home &amp; Kitchen"
+                style="--tile-image: url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80')">
+            <span class="collection-text">
+                <small class="js-count" data-category="Home &amp; Kitchen">Cosy living</small>
+                <strong>Home &amp; Kitchen</strong>
+                <em>Shop now →</em>
+            </span>
+        </button>
+        <button type="button" class="collection-tile" data-category="Sports"
+                style="--tile-image: url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=80')">
+            <span class="collection-text">
+                <small class="js-count" data-category="Sports">Get moving</small>
+                <strong>Sports</strong>
+                <em>Shop now →</em>
+            </span>
+        </button>
+    </div>
+</section>
+
+<!-- Biggest discounts, filled by script.js -->
+<section class="deals reveal" id="deals" hidden>
+    <div class="products-head">
+        <div class="section-heading align-left">
+            <p>LIMITED TIME</p>
+            <h2>Today's top deals</h2>
+        </div>
+        <button type="button" class="ghost-btn dark" id="seeAllDeals">See all deals →</button>
+    </div>
+    <div class="product-container" id="dealsGrid"></div>
+</section>
+
+<section class="categories" id="categories">
+    <div class="section-heading">
+        <p>BROWSE</p>
+        <h2>Shop by category</h2>
+    </div>
+
+    <!-- Category buttons are loaded from the database by script.js -->
+    <div class="category-list" id="categoryList">
+        <button class="active" onclick="filterProducts('All')">All Products</button>
+    </div>
+</section>
+
+<section class="products" id="products">
+    <div class="products-head">
+        <div class="section-heading align-left">
+            <p>OUR COLLECTION</p>
+            <h2>Featured products</h2>
+        </div>
+
+        <div class="products-toolbar">
+            <!-- Shows "Showing 26 products", loading and error messages -->
+            <p class="products-status" id="productsStatus">Loading products...</p>
+            <label class="sort-box">
+                <span>Sort by</span>
+                <select id="sortSelect">
+                    <option value="featured">Featured</option>
+                    <option value="price-asc">Price: low to high</option>
+                    <option value="price-desc">Price: high to low</option>
+                    <option value="discount">Biggest discount</option>
+                    <option value="name">Name: A to Z</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <!-- Product cards are loaded from the database by script.js -->
+    <div class="product-container" id="productGrid"></div>
+</section>
+
+<!-- Wide promotional banner -->
+<section class="promo-banner reveal" aria-label="Offer">
+    <div class="promo-inner">
+        <p class="promo-eyebrow">VISWA PROMISE</p>
+        <h2>Free delivery on orders of <span class="js-free-min">₹999</span>+</h2>
+        <p>Fast delivery to your door, easy 7-day returns, and pay with <span class="js-pay-methods">Cash on Delivery</span>.</p>
+        <a href="#products" class="shop-btn">Start shopping</a>
+    </div>
+</section>
+
+<section class="about reveal" id="about">
+    <div class="section-heading">
+        <p>HOW IT WORKS</p>
+        <h2>Order in three easy steps</h2>
+        <span>Simple, safe and quick, from your cart to your door.</span>
+    </div>
+
+    <ol class="steps-grid">
+        <li>
+            <span class="step-number">1</span>
+            <h3>Pick your products</h3>
+            <p>Choose a quantity and tap <strong>Add to cart</strong>. Change it any time in your cart.</p>
+        </li>
+        <li>
+            <span class="step-number">2</span>
+            <h3>Enter your address</h3>
+            <p>Log in or create an account, then add your delivery address at checkout.</p>
+        </li>
+        <li>
+            <span class="step-number">3</span>
+            <h3>Pay your way</h3>
+            <p>Pay with <span class="js-pay-methods">Cash on Delivery</span>, then track your order in <strong>My Orders</strong>.</p>
+        </li>
+    </ol>
+</section>
+
+<footer class="site-footer" id="contact">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a href="index.html" class="logo">VISWA<span>.</span></a>
+            <p>Your favourite online shopping store. Quality products, honest prices and cash on delivery.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Shop</h4>
+            <a href="#products">All products</a>
+            <a href="index.html?category=Electronics#products">Electronics</a>
+            <a href="index.html?category=Fashion#products">Fashion</a>
+            <a href="index.html?category=Footwear#products">Footwear</a>
+            <a href="index.html?category=Beauty#products">Beauty</a>
+            <a href="index.html?category=Home%20%26%20Kitchen#products">Home &amp; Kitchen</a>
+            <a href="index.html?category=Sports#products">Sports</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Your account</h4>
+            <a href="login.html">Login</a>
+            <a href="register.html">Create account</a>
+            <a href="orders.html">My orders</a>
+            <a href="cart.html">Cart</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Help</h4>
+            <p>Cash on Delivery on every order</p>
+            <p>Free delivery on orders of <span class="js-free-min">₹999</span> or more</p>
+            <p>Easy 7-day returns</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">© 2026 VISWA. All rights reserved.</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
