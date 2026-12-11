@@ -10,7 +10,7 @@
 // - Pages hosted on a static-only site such as GitHub Pages, which cannot run Node.js or MySQL:
 //   put the address of your deployed backend in LIVE_BACKEND_URL,
 //   e.g. 'https://viswa-online-shopping.onrender.com' (no slash at the end).
-const LIVE_BACKEND_URL = '';
+const LIVE_BACKEND_URL = 'https://vishwa-backend.onrender.com';
 const LOCAL_BACKEND_URL = 'http://localhost:5000';
 
 const IS_LOCAL_SITE = location.protocol === 'file:' ||
