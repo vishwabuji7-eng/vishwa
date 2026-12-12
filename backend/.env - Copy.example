@@ -1,0 +1,49 @@
+# Copy this file to .env and fill in your own values.
+# .env is private: it is listed in .gitignore and must never be uploaded to GitHub.
+
+PORT=5000
+
+# ---------- MySQL database ----------
+# On your computer (XAMPP): these defaults work (XAMPP's root user has no password).
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=viswa_db
+
+# Online MySQL (Aiven, TiDB Cloud, Railway ...): either paste the provider's
+# connection URL here (it replaces the DB_* values above) ...
+#   DATABASE_URL=mysql://USER:PASSWORD@HOST:PORT/DATABASE
+DATABASE_URL=
+# ... and switch on a secure connection if the provider requires it (most do).
+DB_SSL=false
+# The provider's CA certificate, if it gives you one (the whole
+# -----BEGIN CERTIFICATE----- ... -----END CERTIFICATE----- text).
+DB_SSL_CA=
+
+# true = when the server starts, create missing tables, load the sample products into
+# an empty shop, and create the admin below. Use true on the hosting site.
+AUTO_SETUP_DB=false
+
+# ---------- Security ----------
+# Secret used to sign login tokens. Use a long random value and keep it private.
+JWT_SECRET=change_this_to_a_long_random_secret
+
+# Admin account, created by: npm run create-admin  (or automatically with AUTO_SETUP_DB=true)
+ADMIN_NAME=VISWA Admin
+ADMIN_EMAIL=admin@viswa.com
+ADMIN_PASSWORD=choose_a_strong_password
+
+# Other websites allowed to call the API (comma-separated). Empty = allow any.
+# Not needed when the website is opened from this server's own address.
+CORS_ORIGIN=
+
+# ---------- Shop rules (restart the server after changing) ----------
+MAX_QTY_PER_ITEM=10
+FREE_DELIVERY_MIN=999
+DELIVERY_FEE=49
+
+# UPI / Google Pay: the shop's UPI ID that customers pay to (from your GPay / bank app).
+# Leave UPI_ID empty to switch UPI off (only Cash on Delivery is offered).
+UPI_ID=
+UPI_NAME=VISWA
